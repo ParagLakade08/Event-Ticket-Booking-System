@@ -11,7 +11,15 @@ export default function Bookings() {
   useEffect(() => {
     load().catch(() => setMessage("Could not load bookings."));
   }, []);
-
+  async function cancel(id) {
+    try {
+      await api.post(`/bookings/${id}/cancel`);
+      setMessage("Booking cancelled and seats restored.");
+      await load();
+    } catch (e) {
+      setMessage(e.response?.data?.message || "Cancellation failed.");
+    }
+  }
   return (
     <main className="max-w-5xl mx-auto px-5 py-10">
       <h1 className="text-3xl font-black">My bookings</h1>
@@ -58,4 +66,12 @@ export default function Bookings() {
   );
 }
 
-async function testDuplicateCancellation(id) {}
+async function testDuplicateCancellation(id) {
+  try {
+    const response = await api.post(`/bookings/${id}/cancel`);
+    console.log("Response:", response.data);
+  } catch (error) {
+    console.log("Status:", error.response?.status);
+    console.log("Response:", error.response?.data);
+  }
+}

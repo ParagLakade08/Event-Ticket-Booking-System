@@ -2,8 +2,100 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
-export function Login() {}
-export function Register() {}
+export function Login() {
+  const { login } = useAuth();
+  const navigate = useNavigate();
+  const [form, setForm] = useState({ email: "", password: "" });
+  const [error, setError] = useState("");
+  async function submit(e) {
+    e.preventDefault();
+    try {
+      await login(form.email, form.password);
+      navigate("/");
+    } catch (err) {
+      setError(err.response?.data?.message || "Login failed.");
+    }
+  }
+  return (
+    <AuthLayout title="Welcome back" subtitle="Log in to manage your bookings">
+      <form onSubmit={submit} className="space-y-4">
+        <Field
+          label="Email"
+          type="email"
+          value={form.email}
+          onChange={(v) => setForm({ ...form, email: v })}
+        />
+        <Field
+          label="Password"
+          type="password"
+          value={form.password}
+          onChange={(v) => setForm({ ...form, password: v })}
+        />
+        {error && <p className="text-sm text-red-600">{error}</p>}
+        <button className="w-full rounded-xl bg-indigo-600 py-3 font-bold text-white">
+          Log in
+        </button>
+        <p className="text-center text-sm text-slate-500">
+          New here?{" "}
+          <Link className="font-bold text-indigo-700" to="/register">
+            Create an account
+          </Link>
+        </p>
+      </form>
+    </AuthLayout>
+  );
+}
+export function Register() {
+  const { register } = useAuth();
+  const navigate = useNavigate();
+  const [form, setForm] = useState({ name: "", email: "", password: "" });
+  const [error, setError] = useState("");
+  async function submit(e) {
+    e.preventDefault();
+    try {
+      await register(form.name, form.email, form.password);
+      navigate("/");
+    } catch (err) {
+      setError(err.response?.data?.message || "Registration failed.");
+    }
+  }
+  return (
+    <AuthLayout
+      title="Create your account"
+      subtitle="A few details and you're ready to go"
+    >
+      <form onSubmit={submit} className="space-y-4">
+        <Field
+          label="Full name"
+          value={form.name}
+          onChange={(v) => setForm({ ...form, name: v })}
+        />
+        <Field
+          label="Email"
+          type="email"
+          value={form.email}
+          onChange={(v) => setForm({ ...form, email: v })}
+        />
+        <Field
+          label="Password (minimum 8 characters)"
+          type="password"
+          value={form.password}
+          onChange={(v) => setForm({ ...form, password: v })}
+        />
+        {error && <p className="text-sm text-red-600">{error}</p>}
+        <button className="w-full rounded-xl bg-indigo-600 py-3 font-bold text-white">
+          Create account
+        </button>
+        <p className="text-center text-sm text-slate-500">
+          Already registered?{" "}
+          <Link className="font-bold text-indigo-700" to="/login">
+            Log in
+          </Link>
+        </p>
+      </form>
+    </AuthLayout>
+  );
+}
 function Field({ label, type = "text", value, onChange }) {
   return (
     <label className="block text-sm font-semibold">

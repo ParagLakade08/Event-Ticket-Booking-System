@@ -5,21 +5,17 @@ export function notFound(req, res) {
 export function errorHandler(error, req, res, next) {
   console.error(error);
   if (error.code === "23505") {
-    return res
-      .status(409)
-      .json({
-        success: false,
-        message: "A record with this unique value already exists.",
-      });
+    return res.status(409).json({
+      success: false,
+      message: "A record with this unique value already exists.",
+    });
   }
   if (error.name === "ZodError") {
-    return res
-      .status(400)
-      .json({
-        success: false,
-        message: "Validation failed.",
-        errors: error.errors,
-      });
+    return res.status(400).json({
+      success: false,
+      message: "Validation failed.",
+      errors: error.errors,
+    });
   }
   const status = error.status || 500;
   res.status(status).json({
