@@ -23,7 +23,11 @@ router.post("/:id/cancel", async (req, res, next) => {
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
-    const result = await client.query();
+    const result = await client.query(
+      `SELECT b.*, e.event_date FROM bookings b JOIN events e ON e.id=b.event_id
+       WHERE b.id=$1 AND b.user_id=$2 FOR UPDATE OF b`,
+      [req.params.id, req.user.id],
+    );
     if (!result.rowCount) {
       await client.query("ROLLBACK");
       return res
@@ -38,8 +42,21 @@ router.post("/:id/cancel", async (req, res, next) => {
         .json({ success: false, message: "Booking is already cancelled." });
     }
     if (new Date(booking.event_date) <= new Date()) {
+      await client.query("ROLLBACK");
+      return res.status(400).json({
+        success: false,
+        message: "Bookings cannot be cancelled after the event starts.",
+      });
     }
-
+    await client.query("UPDATE bookings SET status=$1 WHERE id=$2", [
+      "cancelled",
+      booking.id,
+    ]);
+    await client.query(
+      "UPDATE events SET available_seats=available_seats+$1 WHERE id=$2",
+      [booking.tickets, booking.event_id],
+    );
+    await client.query("COMMIT");
     res.json({
       success: true,
       message: "Booking cancelled and seats restored.",
